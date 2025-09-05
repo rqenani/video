@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset="utf-8"/>
+<title>Client test — html2video</title>
+<style>body{font:14px system-ui;margin:20px}textarea{width:100%;height:220px}</style>
+<h3>Client test — HTML→Video</h3>
+<p>Vendos HTML ose URL dhe shtyp “Convert”.</p>
+<label>HTML</label>
+<textarea id="html"><!DOCTYPE html>
+<html lang="sq"><head><meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&display=swap" rel="stylesheet">
+<style>
+#ad{width:300px;height:250px;border-radius:14px;display:grid;place-items:center;
+background:linear-gradient(135deg,#fff0f5,#ffe4f1);border:2px solid #ff85c0;font-family:Poppins,system-ui}
+@keyframes bounce{50%{transform:translateY(-8px)}}
+#ad .cta{margin-top:8px;padding:8px 14px;background:#ff3385;color:#fff;border-radius:10px;animation:bounce 2s ease-in-out infinite}
+</style></head><body>
+<div id="ad"><div><div>Link i gjatë? Bëje mini!</div><div class="cta">tiny.al/stil</div></div></div>
+</body></html></textarea>
+<div style="display:flex;gap:8px;margin-top:6px">
+  <input id="url" placeholder="ose URL (opsionale)" style="flex:1;padding:8px"/>
+  <input id="selector" placeholder="p.sh. #ad" style="width:200px;padding:8px"/>
+  <input id="fps" type="number" min="5" max="60" value="30" style="width:90px;padding:8px"/>
+  <input id="dur" type="number" min="1" max="60" value="6" style="width:90px;padding:8px"/>
+  <button id="go">Convert → MP4</button>
+</div>
+<script>
+  document.getElementById('go').onclick = async () => {
+    const body = {
+      html: document.getElementById('html').value || undefined,
+      url: document.getElementById('url').value || undefined,
+      selector: document.getElementById('selector').value || undefined,
+      fps: parseInt(document.getElementById('fps').value)||30,
+      duration: parseInt(document.getElementById('dur').value)||6
+    };
+    const res = await fetch('/convert', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    if (!res.ok) { alert('Server error '+res.status); return; }
+    const blob = await res.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'ad.mp4';
+    a.click();
+  };
+</script>
